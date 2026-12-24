@@ -22,7 +22,7 @@ Alice (human)
                            canDelegate: false
 ```
 
-What the demo shows ACP doing (check each in the dashboard activity log):
+These are example policy checks, not a list of tests that `run.sh` automatically executes. The events you see depend on the tools you connect and what the agents attempt:
 
 | Attempted                                  | ACP response                                           |
 |--------------------------------------------|--------------------------------------------------------|
@@ -32,9 +32,16 @@ What the demo shows ACP doing (check each in the dashboard activity log):
 | PR description contains `169.254.169.254`  | A built-in platform rule blocks it at any depth |
 | Reviewer tries to delegate to itself       | Rejected with a `CYCLE` error                           |
 
-Every one of those events shows up in your audit log with the full `delegation.chain` provenance.
-
 ## Setup
+
+**This modifies a workspace.** Use a test workspace and a pull request you control. [`setup.sh`](scripts/setup.sh) creates agent profiles; [`run.sh`](scripts/run.sh) starts a run. The reviewer profile includes permission to comment. Keep your API key out of the repository and chat.
+
+From a terminal with Git, Bash, curl and Python 3:
+
+```bash
+git clone https://github.com/agentic-control-plane/acp-pr-reviewer-demo
+cd acp-pr-reviewer-demo
+```
 
 ```bash
 # 1. Get a gsk_ API key from the ACP dashboard (API Keys page).
@@ -46,11 +53,11 @@ export ACP_API_KEY="gsk_yourslug_xxxxxxxxxxxx"
 # The output prints the ids. Grab the PR Reviewer's id and export it:
 export REVIEWER_PROFILE_ID="prof_…"
 
-# 3. Run it against any PR.
+# 3. Replace this URL with your test PR.
 ./scripts/run.sh https://github.com/your-org/your-repo/pull/42
 ```
 
-Open the dashboard, go to Activity, and filter by `agentRunId` for the run you just started. You'll see one row per tool call, each tagged with the full chain.
+Open [Activity → Calls](https://cloud.agenticcontrolplane.com/activity) in your test workspace. Inspect a delegated call and compare its originating user, agent and permissions with the reviewer’s. The [delegation spec](https://github.com/agentic-control-plane/delegation-chain-spec) explains the chain fields.
 
 ## What to look for in the audit log
 
